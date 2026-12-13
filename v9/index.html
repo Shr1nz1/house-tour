@@ -1,0 +1,92 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#f8f7f3">
+<meta name="robots" content="noindex,nofollow">
+<meta name="description" content="餐厅和主卧的晨光与暮色。拖动对比效果图，也可以打开主卧门，走进房间。">
+<title>家的样子 · 餐厅与主卧</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header id="head">
+  <div class="brand"><svg class="mark" viewBox="0 0 40 40" fill="none" stroke="currentColor" stroke-width="1.65"><path d="M4 35V17a13 13 0 0 1 26 0v18M9 35V18a8 8 0 0 1 16 0v17M3 35h34M13 30l10-8 7 5 6-4"/><circle cx="16.6" cy="20" r="2" fill="currentColor" stroke="none"/></svg><strong>家的样子</strong><small>V9</small></div>
+  <nav aria-label="展示模式"><button id="galleryBtn" aria-pressed="true"><i data-i="image"></i>效果图</button><button id="sceneBtn" aria-pressed="false"><i data-i="cube"></i>3D 漫游</button></nav>
+  <div class="links"><a id="old" href="../?v=8" target="_blank" rel="noopener">V8 全屋<i data-i="out"></i></a><button id="share" aria-label="分享当前画面"><i data-i="share"></i><span>分享</span></button></div>
+</header>
+<main id="album">
+ <section class="visual" id="visual" aria-label="房间效果图">
+   <div id="photo">
+    <img id="now" src="images/dining.webp" alt="餐厅晨光效果图" fetchpriority="high" width="1536" height="1024" draggable="false">
+    <div id="split" hidden>
+      <img id="prev" alt="原方案效果图" draggable="false">
+      <div id="divider"><b><i data-i="arrows"></i></b></div>
+      <div class="tag original">V8 原图</div><div class="tag latest" id="newTag">V9 晨光</div>
+      <input type="range" aria-label="左右拖动对比 V8 和 V9" min="0" max="100" value="50" id="slider">
+    </div>
+    <div class="picTools">
+     <button id="zoom" aria-label="查看局部细节" title="查看局部细节" hidden><i data-i="plus"></i></button>
+     <button id="expand" aria-label="放大效果图" title="放大效果图"><i data-i="expand"></i></button>
+     <a id="save" aria-label="下载原图" title="下载原图" href="images/dining.png" download="餐厅-晨光.png"><i data-i="save"></i></a>
+    </div>
+    <button class="edge left" aria-label="上一间"><i data-i="left"></i></button><button class="edge right" aria-label="下一间"><i data-i="right"></i></button>
+    <span id="busy" aria-live="polite" hidden>正在载入</span>
+   </div>
+ </section>
+ <aside id="controls">
+  <div class="intro">
+    <div class="edition"><span id="seq">01</span><em></em>02<span class="type">现代奶油风</span></div>
+    <h1 id="name">餐厅</h1>
+    <p id="caption">橡木餐桌搭配靠墙储物卡座，隔断展示柜里留出几格，放书和喜欢的器物。</p>
+  </div>
+  <div class="settings">
+   <div class="lightSwitch" role="group" aria-label="时段">
+     <button data-time="day" aria-pressed="true"><i data-i="sun"></i>晨光</button><button data-time="night" aria-pressed="false"><i data-i="moon"></i>暮色</button>
+   </div>
+   <button id="compare" aria-pressed="false"><i data-i="compare"></i><span>与 V8 对比</span><span class="toggle"></span></button>
+  </div>
+  <div class="end">
+   <div class="rooms" role="group" aria-label="切换房间">
+    <button data-room="dining" aria-pressed="true"><img src="images/dining.webp" alt=""><span>餐厅</span></button>
+    <button data-room="master" aria-pressed="false"><img src="images/master.webp" alt=""><span>主卧</span></button>
+   </div>
+   <button class="primary" id="enter"><i data-i="cube"></i>进入 3D 漫游<i data-i="arrow"></i></button>
+   <p class="note">AI 效果示意 · 软装与采光供参考</p>
+  </div>
+ </aside>
+</main>
+<section id="walk" aria-label="三维样板" hidden>
+ <canvas id="view" aria-label="拖动环视，点击地面移动，点主卧门开关" tabindex="0"></canvas>
+ <div id="loading" class="load"><div class="spinner"></div><div id="loadMsg" role="status">正在布置房间…</div><button id="back" hidden>返回效果图</button></div>
+ <div class="float topL">
+  <div class="group"><span id="where">餐厅</span><button id="reset" aria-label="复位视角" title="复位视角"><i data-i="reset"></i></button><button id="bird" aria-pressed="false"><i data-i="plan"></i><span>俯视</span></button></div>
+  <button id="lighting"><i data-i="moon"></i><span>切换暮色</span></button>
+ </div>
+ <div class="float mapPane">
+ <svg viewBox="-6 284 706 530" id="map" aria-label="餐厅和主卧平面位置" role="img" fill="none">
+  <defs><linearGradient id="beam" x1="0" y1="1" x2="0" y2="0"><stop stop-color="#197961" stop-opacity=".6"/><stop offset="1" stop-color="#197961" stop-opacity="0"/></linearGradient></defs>
+  <path id="mRoom" d="M24 329H328V766H24Z" fill="#fff"/><path id="dRoom" d="M352 521H666V766H352Z" fill="#fff"/>
+  <g stroke="#b7ac99" fill="#faf6ef" stroke-width="4"><path d="M24 442H237V630H24Z M24 706H234V766H24Z M466 491H666V521H466Z M611 536H666V756H611Z"/><rect x="525" y="576" width="80" height="140" rx="14"/><rect x="470" y="595" height="42" width="44" rx="10"/><rect x="470" y="662" height="42" width="44" rx="10"/><path d="M71 442V630M24 536H71"/></g>
+  <path stroke="#514e43" stroke-width="13" d="M90 329H24V766H666V521H352V329H240M340 329V673M340 746V766"/>
+  <path stroke="#a29a87" stroke-width="5" d="M90 329H240"/><path stroke="#806f52" id="mapDoor" stroke-width="9" d="M328 747V674"/>
+  <g font-size="52" text-anchor="middle" fill="#3b413a" font-weight="600"><text x="153" y="552">主卧</text><text x="442" y="620">餐厅</text></g>
+  <g id="point"><path d="M0 0L-77 -119H77Z" fill="url(#beam)"/><circle r="20" fill="#146e50" stroke="white" stroke-width="7"/></g>
+ </svg>
+ </div>
+ <button class="float" id="portal" hidden><i data-i="arrow"></i><span>进入主卧</span></button>
+ <div id="joy" aria-label="拖动移动" class="float"><i data-i="move"></i></div>
+ <div class="float dock">
+   <div class="group">
+    <button id="open"><i data-i="door"></i><span>打开主卧门</span></button>
+    <button id="pass" disabled><span>进入主卧</span><i data-i="arrow"></i></button>
+    <button id="down" hidden>回到室内</button>
+   </div>
+   <p id="help">拖动环视 · 点击地面或用方向键移动</p>
+ </div>
+</section>
+<div id="status" hidden role="status"></div>
+<dialog id="linkCard"><form method="dialog"><strong>分享当前画面</strong><input aria-label="分享链接" readonly><button>关闭</button></form></dialog>
+<script src="gallery.js"></script>
+</body></html>
