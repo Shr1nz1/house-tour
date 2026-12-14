@@ -1,0 +1,106 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow, noarchive">
+<meta name="referrer" content="no-referrer">
+<meta name="theme-color" content="#f8f7f3">
+<title>一宅三色 · 两居室设计比选</title>
+<meta name="description" content="同一套两居室，三种风格与两版布置。滑动对照效果图，进入 3D 看房，再写下你的意见。">
+<meta property="og:title" content="一宅三色 · 两居室设计比选">
+<meta property="og:description" content="奶油原木、胡桃中古、雾蓝现代。看看哪种更适合这套两居室。">
+<meta property="og:image" content="https://shr1nz1.github.io/house-tour/studio/cover.jpg">
+<meta property="og:type" content="website">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40'%3E%3Crect width='40' height='40' rx='8' fill='%23344037'/%3E%3Cpath d='M8 32V18a12 12 0 0 1 24 0v14H20V14a6 6 0 0 0-6 6v12' fill='none' stroke='%23fffbef' stroke-width='2'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header><div class="frame bar">
+ <a class="brand" href="./"><svg viewBox="0 0 41 40" width="39" height="39" fill="none" stroke="currentColor" stroke-width="1.9"><path d="M3 36V19a16 16 0 0 1 32 0v17H19V11a10 10 0 0 0-9 10v15M26 13v23M0 36h40"/></svg><span>一宅三色<small>两居室设计比选</small></span></a>
+ <nav id="modes" aria-label="查看方式">
+  <button data-mode="photos" aria-pressed="true">效果图</button><button data-mode="compare">滑动对比</button><button data-mode="walk">3D 看房</button>
+ </nav>
+ <div class="actions"><button id="feedback">写意见</button><button class="solid" id="copy"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75"><path d="M10 13a5 5 0 0 0 7 0l4-4a5 5 0 0 0-7-7l-2 2M14 11a5 5 0 0 0-7 0l-4 4a5 5 0 0 0 7 7l2-2"/></svg>复制链接</button></div>
+</div></header>
+<main class="frame">
+ <section id="review" aria-label="房间效果">
+ <div id="display">
+  <div class="line"><div id="rooms" class="row" role="group" aria-label="空间"></div><button id="expand">放大 ↗</button></div>
+  <div id="stage">
+   <div id="photos">
+    <div id="imageFrame">
+     <img id="under" alt="" fetchpriority="high" draggable="false"><img id="over" alt="" hidden draggable="false">
+     <div id="split" hidden><div id="track"><b>‹　›</b></div><input id="wipe" type="range" min="0" max="100" value="50" aria-label="拖动分界线比较两张图"></div>
+     <span id="lcaption"></span><span id="rcaption" hidden></span>
+    </div>
+    <button class="move" id="prev" aria-label="上一空间">‹</button><button class="move" id="next" aria-label="下一空间">›</button>
+   </div>
+   <div id="virtual" hidden>
+    <canvas id="scene" tabindex="0" aria-label="拖动环视，点门打开，再点门洞进入。也可用方向键环视。"></canvas>
+    <div id="controls">
+     <button id="above">全屋俯视</button><button id="reverse">换机位</button><button id="day">看夜景</button>
+     <button id="closer" aria-label="拉近">＋</button><button id="farther" aria-label="拉远">－</button>
+    </div>
+    <div id="paths"></div>
+   </div>
+   <div id="message" role="status" hidden></div>
+  </div>
+  <div class="legend"><span id="caption"></span><a id="save" download>保存高清图 ↓</a></div>
+  <div id="compareBar" hidden>
+    <label>左图 <select id="aSelect" aria-label="左图方案"></select></label>
+    <button id="swap" aria-label="交换左右图">⇄</button>
+    <label>右图 <select id="bSelect" aria-label="右图方案"></select></label>
+  </div>
+  <div id="fullTools" hidden></div>
+ </div>
+ <aside>
+  <div class="stamp"><span>风格提案</span><span>01 — 03</span></div>
+  <div id="looks" role="group" aria-label="风格"></div>
+  <div class="stamp"><span>平面布置</span><a href="#plan">看尺寸 ↓</a></div>
+  <div id="plans" role="group" aria-label="布置">
+    <button data-plan="0"><b>布置一</b><span>1.5 m 床 · 高柜</span></button>
+    <button data-plan="1"><b>布置二</b><span>1.2 m 床 · 洗碗机</span></button>
+  </div>
+  <article id="topic"><h1 id="title"></h1><p id="brief"></p><p id="detail"></p></article>
+  <div class="bottom"><button id="primary" class="solid">比较两种风格</button><button id="secondary">进屋看看 ↗</button></div>
+ </aside>
+ </section>
+ <section id="plan">
+  <div class="heading"><div><span class="kicker">01　平面与动线</span><h2 id="layoutTitle">两版怎么选</h2></div>
+   <div class="row"><button data-plan="0">布置一</button><button data-plan="1">布置二</button></div>
+  </div>
+  <div class="scroll" tabindex="0" aria-label="平面图可横向滚动"><div id="map"></div></div>
+  <div class="legend"><span>点房间名称看对应空间，手机可横滑。图上尺寸单位为毫米。</span><button id="openTop">3D 俯视 ↗</button></div>
+  <div class="decisions">
+   <article><h3>左卧留给谁住</h3><p>布置一放 1,500 宽的床，两边从衣柜面和墙边起算分别留 500、800。布置二用 1,200 宽的床，留 600、1,000，多了一个床头柜。</p><button data-pair="left">对照床边空间 →</button></article>
+   <article><h3>收纳还是洗碗机</h3><p>中岛旁 600 宽的位置，布置一设高柜，布置二放洗碗机。若洗碗机开门伸出 600，1,040 的过道只余约 440。选型时要比对实机尺寸。</p><button data-pair="social">对照客餐厨 →</button></article>
+   <article><h3>洗漱区如何分配</h3><p>台盆区进深 450。布置一沿墙约 1,190，布置二台盆段约 800，靠窗留出约 390。这里暂按窄柜展示，注意窗扇、管道和柜门的关系。</p><button data-pair="bath">对照台盆区 →</button></article>
+  </div>
+ </section>
+ <section id="ideas">
+   <div class="heading"><div><span class="kicker">02　颜色与材料</span><h2>放在一起看</h2></div><button id="note2">写下我的选择 ↗</button></div>
+   <div id="triptych"></div>
+ </section>
+ <details><summary>图纸依据、示意范围与现场核对</summary>
+  <p>布置一、二分别取自原图第 2、3 页，方位按图面左右称呼。外廓总长 13,980，最深处 4,080，左段深 2,980，平面有转折。布置图右卧按 1,500 宽的床，沙发宽 1,800。左卧进深 2,500，如果床架长 2,060，床尾约余 440，窗帘与突出物还要另扣。</p>
+  <p>两版共用入户、右卧和阳台的效果图。入户柜内的换鞋凳、阳台的上柜、洗漱区的窄柜、灯具及软装是提案。3D 模型按图上标注和线段比例搭建，层高假定 2.70 米，床垫长假定 2 米，门窗高、材质和照明为示意。卫生间按这套新图的内开门呈现，门扇与洁具间距要用实际型号复核。</p>
+  <p>效果图由 AI 生成，用来比选风格。镜头透视、柜门、设备位置和窗外景物可能与平面图或现场有差异，尤其是洗碗机正面。讨论位置请看平面和 3D。原始图与两版布置的卫浴边界、厨房开口和隔断不同，拆改条件、管线与净尺寸须由专业人员现场核实。仅供讨论，不能据此施工或下单。</p>
+  <p>本页不要求登录，任何持链接者都能访问。未附详细地址及原始图纸。意见保存在当前浏览器，需自行复制转发。</p>
+  <p>3D 使用 <a id="license" href="three-license.txt">Three.js</a>。木纹与织物纹理来自 Poly Haven 和 ambientCG 的 CC0 素材。</p>
+ </details>
+</main>
+<footer class="frame"><span>一宅三色　/　两居室方案讨论稿</span><a href="#review">返回看图 ↑</a></footer>
+<dialog id="notes"><form method="dialog"><button class="x" aria-label="关闭">×</button></form>
+ <span class="kicker">方案评议</span><h2>写下你的选择</h2>
+ <p id="noteName"></p>
+ <textarea id="note" maxlength="1000" placeholder="喜欢什么，哪处想改？也可以记下对尺寸、收纳或动线的疑问。" aria-label="当前空间的意见"></textarea>
+ <div class="legend"><span id="count"></span><button id="star">☆ 设为首选</button></div>
+ <div id="recap"></div>
+ <p class="small" id="privacy">草稿只留在当前浏览器。点下方按钮复制全部意见和对应链接，再粘贴给对方。</p>
+ <button class="solid" id="copyNotes">复制意见与链接</button>
+</dialog>
+<dialog id="fallback"><form method="dialog"><button class="x" aria-label="关闭">×</button></form><h2>长按复制下方内容</h2><textarea readonly id="fallbackText"></textarea></dialog>
+<div id="toast" role="status" hidden></div>
+<script src="gallery.js"></script>
+</body></html>
