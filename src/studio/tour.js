@@ -37,7 +37,7 @@ export function create(canvas,{notice,changed}){
    layer.roof.visible=!top;layer.mirror.visible=!top&&camera.position.x<6.33&&camera.position.x>3.94&&camera.position.z<2.34;
    if(top){
     camera.fov=39;
-    const d=Math.max(3.79,8.04/aspect)/Math.tan(camera.fov*Math.PI/360)*wide;
+    const d=Math.max(3.86,7.63/aspect+.89)/Math.tan(camera.fov*Math.PI/360)*wide;
     if(d>60)camera.far=d+40;
     camera.position.set(Math.sin(yaw)*Math.cos(pitch),Math.sin(pitch),Math.cos(yaw)*Math.cos(pitch)).multiplyScalar(d).add(up);
     camera.lookAt(up);

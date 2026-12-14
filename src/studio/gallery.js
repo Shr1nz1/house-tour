@@ -167,7 +167,7 @@ function expand(){
  el('expand').textContent=expanded?'收起 ×':'放大 ↗';fullTools();
  requestAnimationFrame(()=>engine?.fit());
 }
-function up(){el('review').scrollIntoView({behavior:'instant',block:'start'})}
+function up(){window.scrollTo({top:0,behavior:'instant'})}
 document.addEventListener('click',e=>{
  const control=e.target.closest('button,[data-room]');if(!control)return;
  const d=control.dataset;
