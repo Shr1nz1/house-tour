@@ -5,7 +5,7 @@ const triangles=[];
 const dst=process.argv[2];
 const f=fs.openSync(dst,'w');
 for(const {g,m,parent} of objs){
- if(parent==='door'||parent==='sky'||['shade','globe','sheer','led'].includes(m.type))continue;
+ if(!['home','roof'].includes(parent)||['shade','globe','sheer','led','glass','mirror'].includes(m.type))continue;
  const {position:p,normal:n,uv1:uv}=g.attributes;
  const data=new Float32Array(p.count*8);
  for(let i=0;i<p.count;i++){

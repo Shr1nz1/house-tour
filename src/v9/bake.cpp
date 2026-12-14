@@ -1,4 +1,4 @@
-// Bake a directionally lit field for two rooms. RGB holds openness, daylight and artificial light.
+// Bake a directionally lit field for the full apartment. RGB holds openness, daylight and artificial light.
 // clang++ -std=c++20 -O3 -ffast-math bake.cpp -o bake ; ./bake mesh.bin light.ppm
 #include <algorithm>
 #include <atomic>
@@ -8,7 +8,7 @@
 #include <vector>
 #include <chrono>
 using namespace std;
-const int sizeX=3072;
+const int sizeX=3584;
 struct V{
  float x,y,z;
  float operator[](int i)const{return (&x)[i];}
@@ -98,8 +98,8 @@ int quality=1;
 V shade(V p,V n){
  const bool bed=p.x<3.4f;
  if(p.y>2.685f&&n.y>.6f)return{.84f,.29f,.2f};
- if(p.y<-.001||p.y>2.71f||p.z<3.07f||p.x<.23f||p.x>6.67f||(p.x<3.27f&&p.z>7.68f)||(p.x>3.53f&&p.z<4.93f))return{.75f,.16f,.15f};
- if((p.y<=0&&n.y<0)||(p.z>7.88&&p.x>4.56))return{.76f,.1f,.15f};
+ if(p.y<-.001||p.y>2.71f||p.z<.008f||p.z>10.271f||p.x<.23f||p.x>6.879f)return{.75f,.16f,.15f};
+ if(p.y<=0&&n.y<0)return{.76f,.1f,.15f};
  V o=p+n*.0016f, ax=norm(cross(n,abs(n.z)<.8f?V{0,0,1}:V{1,0,0})),ay=cross(n,ax);
  int ns=12*quality;float ao=0,phi=rnd()*6.283185f;
  for(int k=0;k<ns;k++){
@@ -121,14 +121,47 @@ V shade(V p,V n){
   }
   return brightness*q/samples;
  };
+ if((p.z<5.06f&&p.x>3.39f)||p.z>7.79f){
+   bool north=p.z<5.06f, bath=p.x<3.42f;
+   V win=north?V{5.09f,1.64f,.16f}:bath?V{2.60f,1.875f,9.99f}:V{5.63f,1.626f,9.99f};
+   float w=north?1.52f:bath?.285f:.392f,h=north?.745f:bath?.396f:.55f;
+   sky=light(win,{w,0,0},{0,h,0},north?5.7f:bath?1.34f:2.40f,.71f,quality*9);
+   if(north){
+     lamp=light({5.08,2.55,3.06},{.3,0,0},{0,0,.3},1.47,.72,quality*5)
+       +light({6.453,1.018,2.056},{.082,0,0},{0,0,.056},.32,.058,quality*5);
+     if(p.z<2.98f)lamp+=light({5.13,2.54,.69},{.13,0,0},{0,0,.14},1.04,.49,quality*5);
+   }else if(bath){
+     lamp=light({2.75,2.56,8.85},{.14,0,0},{0,0,.32},1.14,.58,quality*6)
+      +light({2.049,1.108,8.755},{0,0,.382},{0,.019,0},.157,.081,quality*6)
+      +light({2.052,1.874,8.755},{0,0,.401},{0,.02,0},.155,.074,quality*4);
+   }else{
+     lamp=light({5.25,2.57,8.85},{.3,0,0},{0,0,.27},1.37,.75,quality*5)
+       +light({3.976,2.57,8.59},{.16,0,0},{0,0,.31},.825,.69,quality*5)
+       +light({6.307,1.42,9.26},{.05,0,0},{0,0,.47},.61,.219,quality*7,true);
+   }
+   V sun=north?V{-.535f,.48f,-1}:V{-.6f,.712f,1};
+   float t=(win.z-p.z)/sun.z;
+   V q=p+sun*t-win;
+   float fade=sat((w-abs(q.x))*15)*sat((h-abs(q.y))*12);
+   if(fade>0&&dot(n,sun)>0&&t>0){
+      float leaf=sat(.74f*noise(q.x*9,q.y*8)+.60f*noise(q.x*32,q.y*24)-.22f);
+      float a=0;int nsun=quality*4;
+      for(int k=0;k<nsun;k++){
+        V d=sun+V{rnd()-.5f,rnd()-.5f,0}*.055f;
+        a+=!hit(o,norm(d),t*len(d)-.016f);
+      }
+      sky+=a/nsun*dot(n,norm(sun))*fade*(.46f+1.86f*leaf);
+   }
+   return {ao,sky,lamp};
+ }
  if(bed){
    sky=light({1.65,1.67,3.37},{.695,0,0},{0,.716,0},3.18,.58,quality*10);
-   lamp=light({.54,.805,4.041},{.094,0,0},{0,.079,.043},.275,.067,quality*6)
+   lamp=light({.42,.805,4.247},{.094,0,0},{0,.079,.043},.275,.067,quality*6)
        +light({1.827,2.46,5.725},{.63,0,0},{0,0,.63},.386,.68,quality*4);
  }else{
    sky=light({4.415,1.735,7.44},{.39,0,0},{0,.78,0},2.53,.74,quality*8);
-   lamp=light({5.65,1.983,6.46},{.12,0,0},{0,0,.12},1.60,.27,quality*7,true)
-       +light({5.65,2.295,6.46},{.18,0,0},{0,0,.10},.245,.38,quality*3)
+   lamp=light({5.274,1.983,6.634},{.12,0,0},{0,0,.12},1.60,.27,quality*7,true)
+       +light({5.274,2.295,6.634},{.18,0,0},{0,0,.10},.245,.38,quality*3)
        +light({4.1,2.50,7.3},{.23,0,0},{0,0,.4},.41,.6,quality*3);
    if(p.z<5.64f&&p.x>4.5f&&p.y>.82f&&p.y<2.10f){
      int col=(p.x<5.32?0:(p.x<5.99?1:2));

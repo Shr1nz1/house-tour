@@ -171,3 +171,41 @@ nav button{height:29px;font-size:13px}.links{gap:14px}
 @media(min-width:1500px) and (min-aspect-ratio:19/10){
  #album{max-width:calc((100svh - var(--header) - 30px)*1.5 + var(--rail) + var(--gap) + 2*var(--gut))}
 }
+/* Full gallery and navigation. */
+.rooms{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px 9px}
+.rooms img{aspect-ratio:1.54;border-radius:7px}
+.rooms button{gap:4px;font-size:12px}
+.rooms button[aria-pressed=true] img{outline-offset:1px}
+#where{font:inherit;font-weight:600;color:var(--accent);border:0;background:transparent;cursor:pointer;padding:4px 2px;min-height:32px}
+#routes{display:flex;gap:5px;padding:4px;border-radius:24px;background:#fdfaf1ee;box-shadow:0 2px 20px #2d20141f}
+#routes button{height:30px;padding:0 16px;font-size:13px;color:#41453f;border-radius:22px}
+#routes button[aria-pressed=true]{background:#dbe3d6;color:#213a31;font-weight:600}
+.mapPane{width:clamp(120px,17vh,169px)}
+.dock{gap:7px}
+@media(max-width:900px),(max-aspect-ratio:11/10){.rooms{gap:10px}}
+@media(max-width:680px){
+ .mapPane{width:clamp(82px,24vw,109px)}
+ #where{margin:0 0 0 4px}
+ #bird{padding-inline:8px}
+ #reset{padding-inline:7px}
+ #joy{width:64px;height:64px;bottom:calc(160px + env(safe-area-inset-bottom));left:13px}
+ .dock button{padding:0 13px}
+ .rooms img{aspect-ratio:1.64}
+ #controls{margin-top:16px;gap:14px}
+ .note{font-size:11px}
+}
+@media(max-height:515px) and (orientation:landscape){
+ .mapPane{width:89px}
+ #joy{bottom:15px;left:13px}
+ .dock{gap:4px}
+ #routes button{height:25px}
+ .dock .group{padding:4px}
+}
+@media(max-width:355px){.mapPane{width:76px}.dock button{padding:0 10px}.topL{left:6px}#where{margin-left:0}}
+.extras{display:flex;gap:8px}
+#otherView{border:1px solid #fff9;box-shadow:0 3px 24px #2d201425;background:#fffdf6e8;backdrop-filter:blur(18px);border-radius:28px;padding:0 15px}
+#otherView:is(:hover,[aria-pressed=true]){background:#e3e9de}
+@media(max-width:680px){.extras{gap:5px}.extras button,#otherView{padding-inline:10px;font-size:12px;gap:5px}.extras i svg{width:15px}}
+@media(max-width:347px){.extras button,#otherView,#lighting{padding-inline:8px;gap:4px}.extras{gap:4px}}
+@media(max-height:515px) and (orientation:landscape){.extras button,#otherView,#lighting{height:36px;padding-inline:10px;gap:4px}}
+@media(max-width:680px) and (orientation:landscape){.topL{flex-direction:row}}

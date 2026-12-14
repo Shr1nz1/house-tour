@@ -18,14 +18,26 @@ const $=sel=>document.querySelector(sel),all=sel=>[...document.querySelectorAll(
 const icon=(el,id)=>{el.innerHTML='<svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.73" stroke-linecap="round" stroke-linejoin="round"><path d="'+icons[id]+'"/></svg>'};
 all('[data-i]').forEach(el=>icon(el,el.dataset.i));
 const query=new URLSearchParams(location.search);
-let room=query.get('room')==='master'?'master':'dining',night=query.get('time')==='night',mode=false,comparison=query.get('compare')==='1';
-const labels={master:'主卧',dining:'餐厅'}, toggleRoom=()=>room==='dining'?'master':'dining';
+const labels={"dining":"餐厅","master":"主卧","second":"次卧","balcony":"阳台","entry":"玄关","kitchen":"厨房","bath":"卫生间"};
+const captions={
+ "dining": "1.4 米橡木餐桌靠墙一侧配箱体储物卡座。展示柜把用餐区和次卧隔开。",
+ "master": "1.8 米双人床配软包床头，衣柜靠门布置，窗边留出走道。",
+ "second": "1.35 米床旁是 1.4 米长的书桌。转过身，床对面是衣柜和 30 厘米深的组合柜。",
+ "balcony": "从次卧看向阳台，左边是通顶储物柜，右边并排放洗衣机和洗手盆。",
+ "entry": "靠厨房放 30 厘米深的矮鞋柜，柜面到对墙按图留 1 米。推拉门会占去一小部分通行宽度。",
+ "kitchen": "奶白吊柜搭配哑光黑地柜，浅色台面沿两面墙转角布置，水槽靠窗。",
+ "bath": "沿墙推开门，正对台盆柜，右手边是坐便器，左侧靠窗布置玻璃淋浴房。"
+};
+const ids=Object.keys(labels);
+let room=ids.includes(query.get('room'))?query.get('room'):'dining',night=query.get('time')==='night',mode=false,comparison=query.get('compare')==='1';
+const toggleRoom=(n=1)=>ids[(ids.indexOf(room)+n+ids.length)%ids.length];
+const asset=p=>p;
 let walkthrough,initPromise,delay,counter=0;
 const photo=$('#photo'),slider=$('#slider');
 function url(){
  const u=new URL(location.href);u.search='';u.hash='';
  if(mode)u.searchParams.set('walk',1);
- if(room==='master')u.searchParams.set('room',room);
+ if(room!=='dining')u.searchParams.set('room',room);
  if(night)u.searchParams.set('time','night');
  if(!mode&&comparison)u.searchParams.set('compare',1);
  return u.href;
@@ -40,13 +52,13 @@ slider.oninput=updateSlide;
 function render(){
  const name=labels[room],time=night?'暮色':'晨光',path='images/'+room+(night?'-dusk':'');
  document.title=name+' · '+(mode?'3D 漫游':time)+' | 家的样子';
- $('#seq').textContent=room==='dining'?'01':'02';$('#name').textContent=name;
- $('#caption').textContent=room==='dining'?'橡木餐桌搭配靠墙储物卡座，隔断展示柜里留出几格，放书和喜欢的器物。':'1.8 米双人床配米白软包床头，床尾搭一条针织毯。衣柜靠门，窗前留出走道。';
- const src=path+'.webp', before='../assets/'+(room==='dining'?'after':'master')+'-v8.webp';
- let ticket=++counter;
+ $('#seq').textContent=String(ids.indexOf(room)+1).padStart(2,'0');$('#name').textContent=name;
+ $('#caption').textContent=captions[room];
+ const src=asset(path+'.webp'),before=asset(['dining','master','kitchen'].includes(room)?'../assets/'+(room==='dining'?'after':room)+'-v8.webp':'images/'+room+'-v8.jpg');
+  let ticket=++counter;
  const show=async()=>{
   const a=$('#now'),b=$('#prev');
-  $('#busy').innerText='正在载入';
+  $('#busy').innerText='正在载入';$('#save').hidden=true;
   const timer=setTimeout(()=>{if(ticket===counter)$('#busy').hidden=false},250);
   try{
    await Promise.all([src,...(comparison?[before]:[])].map(async p=>{const tmp=new Image();tmp.src=p;await tmp.decode()}));
@@ -56,12 +68,12 @@ function render(){
    if(comparison){b.src=before;b.alt=name+' V8 效果图'}
    $('#split').hidden=!comparison;
    $('#newTag').textContent='V9 '+time;
-   $('#save').href=path+'.png';$('#save').download=name+'-'+time+'.png';
+   $('#save').hidden=false;$('#save').href=asset(path+'.png');$('#save').download=name+'-'+time+'.png';
   }catch{if(ticket===counter){$('#busy').hidden=false;$('#busy').innerText='图片暂未载入，点此重试';$('#busy').onclick=render}}
   finally{clearTimeout(timer)}
  };
  if(!mode)show();
- all('[data-room]').forEach(b=>{b.setAttribute('aria-pressed',b.dataset.room===room);b.querySelector('img').src='images/'+b.dataset.room+(night?'-dusk':'')+'.webp'});
+ all('[data-room]').forEach(b=>{b.setAttribute('aria-pressed',b.dataset.room===room);if(!mode)b.querySelector('img').src=asset('images/'+b.dataset.room+(night?'-dusk':'')+'.webp')});
  all('[data-time]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.time===(night?'night':'day')));
  $('#compare').setAttribute('aria-pressed',comparison);
  icon($('#lighting i'),night?'sun':'moon');$('#lighting span').textContent=night?'切换晨光':'切换暮色';
@@ -70,7 +82,7 @@ function render(){
 function select(next){setZoom(1);room=next;render()}
 all('[data-room]').forEach(b=>b.onclick=()=>select(b.dataset.room));
 all('[data-time]').forEach(b=>b.onclick=()=>{night=b.dataset.time==='night';render()});
-all('.edge').forEach(b=>b.onclick=()=>select(toggleRoom()));
+all('.edge').forEach(b=>b.onclick=()=>select(toggleRoom(b.classList.contains("left")?-1:1)));
 $('#compare').onclick=()=>{comparison=!comparison;slider.value=50;updateSlide();render()};
 let scale=1,tx=0,ty=0,pan=null;
 function setZoom(next,x=0,y=0){
@@ -103,12 +115,12 @@ photo.addEventListener('touchstart',e=>start=e.touches.length===1?e.touches[0]:n
 photo.addEventListener('touchend',e=>{
  if(scale>1||comparison||!start||e.target.closest('button,a')||e.touches.length)return;
  let x=e.changedTouches[0].clientX-start.clientX,y=e.changedTouches[0].clientY-start.clientY;
- if(Math.abs(x)>55&&Math.abs(x)>Math.abs(y)*2)select(toggleRoom());start=null;
+ if(Math.abs(x)>55&&Math.abs(x)>Math.abs(y)*2)select(toggleRoom(x<0?1:-1));start=null;
 },{passive:true});
 document.addEventListener('keydown',e=>{
  if(mode||$('#linkCard').open||e.altKey||e.metaKey||e.ctrlKey)return;
  if(e.key==='Escape')large(false);
- if((e.key==='ArrowLeft'||e.key==='ArrowRight')&&e.target!==slider){e.preventDefault();select(toggleRoom())}
+ if((e.key==='ArrowLeft'||e.key==='ArrowRight')&&e.target!==slider){e.preventDefault();select(toggleRoom(e.key==="ArrowLeft"?-1:1))}
 });
 $('#share').onclick=async()=>{
  const link=url();
@@ -122,13 +134,13 @@ async function switchMode(next){
  $('#sceneBtn').setAttribute('aria-pressed',mode);
  render();window.scrollTo(0,0);
  if(!mode){walkthrough?.pause();return}
- $('#loading').hidden=false;
+ $('#loading').hidden=false;$('#back').hidden=true;$('#loading .spinner').hidden=false;$('#loadMsg').textContent='正在布置房间…';
  try{
-   if(!initPromise)initPromise=import('./tour.js').then(m=>m.init(nextRoom=>{room=nextRoom;render()}));
+   if(!initPromise)initPromise=import('./tour.js?v=98').then(m=>m.init(nextRoom=>{room=nextRoom;render()},labels));
    walkthrough=await initPromise;
    if(mode){walkthrough.show(room,night);$('#loading').hidden=true}
  }catch(e){
-   console.error(e);$('#loading .spinner').hidden=true;
+   initPromise=null;console.error(e);$('#loading .spinner').hidden=true;
    $('#loadMsg').textContent='三维画面未载入，请检查网络或使用支持 WebGL 2 的浏览器。';
    $('#back').hidden=false;
  }
